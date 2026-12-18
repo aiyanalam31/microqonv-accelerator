@@ -15,17 +15,25 @@ module quant_mac (
 
     assign product_extended = {{16{product[15]}}, product};
 
-    always_ff @(posedge clk, negedge n_rst) begin
-        if (!n_rst) begin
-            accumulator <= '0;
-        end
-        else if (clear) begin
-            accumulator <= '0;
+    always_comb begin
+        if (clear) begin
+            accumulator = '0;
         end
         else if (enable) begin
-            accumulator <= accumulator + product_extended;
+            accumulator = accumulator + product_extended;
+        end
+        else begin
+            accumulator = result;
         end
     end
 
-    assign result = accumulator;
+    always_ff @(posedge clk, negedge n_rst) begin
+       if (!n_rst) begin
+           result <= '0;
+       end
+       else begin
+           result <= accumulator;
+       end
+    end
+
 endmodule

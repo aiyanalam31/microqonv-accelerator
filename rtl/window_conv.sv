@@ -23,7 +23,7 @@ module window_conv #(
     logic pair_accepted;
     logic addr_valid;
 
-    assign start_accepted = start & !busy & ~!addr_valid;
+    assign start_accepted = start & !busy & !addr_valid;
     assign pair_accepted = read_valid && data_valid;
     assign read_valid = addr_valid && busy;
 

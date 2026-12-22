@@ -13,14 +13,14 @@ module quant_mac (
 
     assign product = activation * weight;
 
-    assign product_extended = {{16{product[15]}}, product};
+    assign product_extended = $signed({{16{product[15]}}, product});
 
     always_comb begin
         if (clear) begin
             accumulator = '0;
         end
         else if (enable) begin
-            accumulator = accumulator + product_extended;
+            accumulator = result + product_extended;
         end
         else begin
             accumulator = result;

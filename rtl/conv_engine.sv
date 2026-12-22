@@ -15,48 +15,81 @@ module conv_engine #(
     localparam int COUNT_WIDTH = (NUM_TERMS > 1) ? $clog2(NUM_TERMS) : 1;
     localparam logic [COUNT_WIDTH-1:0] LAST_TERM = COUNT_WIDTH'($unsigned(NUM_TERMS - 1));
     logic [COUNT_WIDTH-1:0] term_count;
-
+    logic [COUNT_WIDTH-1:0] term_count_next;
+    logic busy_next;
+    logic done_next;
     logic mac_clear;
     logic mac_enable;
-    logic signed [31:0] mac_result;
 
-    // Accept a new computation only when idle.
     assign mac_clear = start && !busy;
+    assign mac_enable = input_valid && busy;
 
-    // Accumulate only when a valid pair is available.
-    assign mac_enable = busy && input_valid;
+    quant_mac MAC (.clk(clk), .n_rst(n_rst), .clear(mac_clear), .enable(mac_enable), .activation (activation), .weight(weight), .result(result));
 
-    quant_mac MAC (.clk(clk), .n_rst(n_rst), .clear(mac_clear), .enable(mac_enable), .activation (activation), .weight(weight), .result(mac_result));
-
-    always_ff @(posedge clk or negedge n_rst) begin
-        if (!n_rst) begin
-            term_count <= '0;
-            busy <= 1'b0;
-            done <= 1'b0;
+    always_comb begin
+        if (!busy) begin
+            if (start) begin
+                term_count_next = '0;
+            end
+            else begin
+                term_count_next = term_count;
+            end
+        end
+        else if (input_valid) begin
+            if (term_count == LAST_TERM) begin
+                term_count_next = '0;
+            end
+            else begin
+                term_count_next = term_count + 1'b1;
+            end
         end
         else begin
-            // Done is a one-clock-cycle pulse.
-            done <= 1'b0;
-
-            if (!busy) begin
-                if (start) begin
-                    term_count <= '0;
-                    busy <= 1'b1;
-                end
-            end
-            else if (input_valid) begin
-                if (term_count == LAST_TERM) begin
-                    term_count <= '0;
-                    busy <= 1'b0;
-                    done <= 1'b1;
-                end
-                else begin
-                    term_count <= term_count + 1'b1;
-                end
-            end
+            term_count_next = term_count;
         end
     end
 
-    assign result = mac_result;
+    always_comb begin
+        if (!busy) begin
+            if (start) begin
+                busy_next = 1'b1;
+            end
+            else begin
+                busy_next = 1'b0;
+            end
+        end
+        else if (input_valid && (term_count == LAST_TERM)) begin
+            busy_next = 1'b0;
+        end
+        else begin
+            busy_next = 1'b1;
+        end
+    end
+
+    always_comb begin
+        if (busy && input_valid && (term_count == LAST_TERM)) begin
+            done_next = 1'b1;
+        end
+        else begin
+            done_next = 1'b0;
+        end
+    end
+
+    always_ff @(posedge clk, negedge n_rst) begin
+        if (!n_rst) begin
+            busy <= 1'b0;
+        end
+        else begin
+            busy <= busy_next;
+        end
+    end
+
+    always_ff @(posedge clk, negedge n_rst) begin
+        if (!n_rst) begin
+            done <= 1'b0;
+        end
+        else begin
+            done <= done_next;
+        end
+    end
 
 endmodule

@@ -20,18 +20,15 @@ module window_conv #(
     output logic signed[31:0] result
 );
     logic start_accepted;
-    logic addr_valid;
-    logic engine_busy;
     logic pair_accepted;
+    logic addr_valid;
 
-    assign start_accepted = start && !engine_busy && !addr_valid;
-    assign read_valid = addr_valid && engine_busy;
+    assign start_accepted = start & !busy & ~!addr_valid;
     assign pair_accepted = read_valid && data_valid;
+    assign read_valid = addr_valid && busy;
 
-    assign busy = engine_busy;
-
-    window_addr_gen #(.IMAGE_WIDTH(IMAGE_WIDTH), .ADDR_WIDTH(ADDR_WIDTH)) ADDR_GEN(.clk(clk), .n_rst(n_rst), .start(start_accepted), .base_addr(base_addr), .ready(pair_accepted), .valid(addr_valid), .done(), .image_addr(image_addr), .weight_addr(weight_addr));
-    conv_engine #(.NUM_TERMS(9)) ENGINE(.clk(clk), .n_rst(n_rst), .start(start_accepted), .input_valid(pair_accepted), .activation(activation), .weight(weight), .busy(engine_busy), .done(done), .result(result));
+    window_addr_gen #(.IMAGE_WIDTH(IMAGE_WIDTH), .ADDR_WIDTH(ADDR_WIDTH)) ADDR_GEN (.clk(clk), .n_rst(n_rst), .start(start_accepted), .base_addr(base_addr), .ready(pair_accepted), .valid(addr_valid), .done(), .image_addr(image_addr), .weight_addr(weight_addr));
+    conv_engine #(.NUM_TERMS(9)) ENGINE (.clk(clk), .n_rst(n_rst), .start(start_accepted), .input_valid(pair_accepted), .activation(activation), .weight(weight), .busy(busy), .done(done), .result(result));
 
 endmodule
 

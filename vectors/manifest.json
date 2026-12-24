@@ -1,0 +1,1398 @@
+{
+  "seed": 337,
+  "random_cases": 100,
+  "total_cases": 106,
+  "image_shape": [
+    4,
+    4
+  ],
+  "kernel_shape": [
+    3,
+    3
+  ],
+  "output_shape": [
+    2,
+    2
+  ],
+  "storage_order": "row-major",
+  "cases": [
+    {
+      "index": 0,
+      "name": "all_ones",
+      "image_offset": 0,
+      "weight_offset": 0,
+      "expected_offset": 0,
+      "expected_outputs": [
+        54,
+        63,
+        90,
+        99
+      ]
+    },
+    {
+      "index": 1,
+      "name": "mixed_sign",
+      "image_offset": 16,
+      "weight_offset": 9,
+      "expected_offset": 4,
+      "expected_outputs": [
+        6,
+        7,
+        10,
+        11
+      ]
+    },
+    {
+      "index": 2,
+      "name": "negative_activations",
+      "image_offset": 32,
+      "weight_offset": 18,
+      "expected_offset": 8,
+      "expected_outputs": [
+        -108,
+        -126,
+        -180,
+        -198
+      ]
+    },
+    {
+      "index": 3,
+      "name": "minimum_operands",
+      "image_offset": 48,
+      "weight_offset": 27,
+      "expected_offset": 12,
+      "expected_outputs": [
+        147456,
+        147456,
+        147456,
+        147456
+      ]
+    },
+    {
+      "index": 4,
+      "name": "opposite_sign_boundaries",
+      "image_offset": 64,
+      "weight_offset": 36,
+      "expected_offset": 16,
+      "expected_outputs": [
+        -146304,
+        -146304,
+        -146304,
+        -146304
+      ]
+    },
+    {
+      "index": 5,
+      "name": "zero_kernel",
+      "image_offset": 80,
+      "weight_offset": 45,
+      "expected_offset": 20,
+      "expected_outputs": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "index": 6,
+      "name": "random_000",
+      "image_offset": 96,
+      "weight_offset": 54,
+      "expected_offset": 24,
+      "expected_outputs": [
+        8642,
+        -1965,
+        -6484,
+        4331
+      ]
+    },
+    {
+      "index": 7,
+      "name": "random_001",
+      "image_offset": 112,
+      "weight_offset": 63,
+      "expected_offset": 28,
+      "expected_outputs": [
+        -3288,
+        -22394,
+        -16749,
+        -9516
+      ]
+    },
+    {
+      "index": 8,
+      "name": "random_002",
+      "image_offset": 128,
+      "weight_offset": 72,
+      "expected_offset": 32,
+      "expected_outputs": [
+        4968,
+        19091,
+        11370,
+        -460
+      ]
+    },
+    {
+      "index": 9,
+      "name": "random_003",
+      "image_offset": 144,
+      "weight_offset": 81,
+      "expected_offset": 36,
+      "expected_outputs": [
+        -17543,
+        11202,
+        18758,
+        -6422
+      ]
+    },
+    {
+      "index": 10,
+      "name": "random_004",
+      "image_offset": 160,
+      "weight_offset": 90,
+      "expected_offset": 40,
+      "expected_outputs": [
+        18780,
+        14083,
+        6792,
+        -4377
+      ]
+    },
+    {
+      "index": 11,
+      "name": "random_005",
+      "image_offset": 176,
+      "weight_offset": 99,
+      "expected_offset": 44,
+      "expected_outputs": [
+        392,
+        22027,
+        23061,
+        -20563
+      ]
+    },
+    {
+      "index": 12,
+      "name": "random_006",
+      "image_offset": 192,
+      "weight_offset": 108,
+      "expected_offset": 48,
+      "expected_outputs": [
+        -27993,
+        -22576,
+        -15063,
+        -2460
+      ]
+    },
+    {
+      "index": 13,
+      "name": "random_007",
+      "image_offset": 208,
+      "weight_offset": 117,
+      "expected_offset": 52,
+      "expected_outputs": [
+        -5510,
+        5966,
+        11568,
+        40272
+      ]
+    },
+    {
+      "index": 14,
+      "name": "random_008",
+      "image_offset": 224,
+      "weight_offset": 126,
+      "expected_offset": 56,
+      "expected_outputs": [
+        -6669,
+        -27631,
+        11218,
+        38310
+      ]
+    },
+    {
+      "index": 15,
+      "name": "random_009",
+      "image_offset": 240,
+      "weight_offset": 135,
+      "expected_offset": 60,
+      "expected_outputs": [
+        -25606,
+        17956,
+        -5840,
+        -12231
+      ]
+    },
+    {
+      "index": 16,
+      "name": "random_010",
+      "image_offset": 256,
+      "weight_offset": 144,
+      "expected_offset": 64,
+      "expected_outputs": [
+        29031,
+        24567,
+        12046,
+        12190
+      ]
+    },
+    {
+      "index": 17,
+      "name": "random_011",
+      "image_offset": 272,
+      "weight_offset": 153,
+      "expected_offset": 68,
+      "expected_outputs": [
+        20228,
+        17537,
+        29475,
+        4535
+      ]
+    },
+    {
+      "index": 18,
+      "name": "random_012",
+      "image_offset": 288,
+      "weight_offset": 162,
+      "expected_offset": 72,
+      "expected_outputs": [
+        16352,
+        -45701,
+        21066,
+        -18394
+      ]
+    },
+    {
+      "index": 19,
+      "name": "random_013",
+      "image_offset": 304,
+      "weight_offset": 171,
+      "expected_offset": 76,
+      "expected_outputs": [
+        -17759,
+        25975,
+        -6968,
+        20274
+      ]
+    },
+    {
+      "index": 20,
+      "name": "random_014",
+      "image_offset": 320,
+      "weight_offset": 180,
+      "expected_offset": 80,
+      "expected_outputs": [
+        -6738,
+        20078,
+        53665,
+        -27123
+      ]
+    },
+    {
+      "index": 21,
+      "name": "random_015",
+      "image_offset": 336,
+      "weight_offset": 189,
+      "expected_offset": 84,
+      "expected_outputs": [
+        9156,
+        -6419,
+        -18115,
+        3102
+      ]
+    },
+    {
+      "index": 22,
+      "name": "random_016",
+      "image_offset": 352,
+      "weight_offset": 198,
+      "expected_offset": 88,
+      "expected_outputs": [
+        -7895,
+        -6824,
+        -11155,
+        -6962
+      ]
+    },
+    {
+      "index": 23,
+      "name": "random_017",
+      "image_offset": 368,
+      "weight_offset": 207,
+      "expected_offset": 92,
+      "expected_outputs": [
+        -4579,
+        10131,
+        -25577,
+        -23416
+      ]
+    },
+    {
+      "index": 24,
+      "name": "random_018",
+      "image_offset": 384,
+      "weight_offset": 216,
+      "expected_offset": 96,
+      "expected_outputs": [
+        -51330,
+        6428,
+        -21072,
+        19893
+      ]
+    },
+    {
+      "index": 25,
+      "name": "random_019",
+      "image_offset": 400,
+      "weight_offset": 225,
+      "expected_offset": 100,
+      "expected_outputs": [
+        5313,
+        25168,
+        -18315,
+        10259
+      ]
+    },
+    {
+      "index": 26,
+      "name": "random_020",
+      "image_offset": 416,
+      "weight_offset": 234,
+      "expected_offset": 104,
+      "expected_outputs": [
+        21253,
+        -18097,
+        -1554,
+        -12676
+      ]
+    },
+    {
+      "index": 27,
+      "name": "random_021",
+      "image_offset": 432,
+      "weight_offset": 243,
+      "expected_offset": 108,
+      "expected_outputs": [
+        12499,
+        7440,
+        -9709,
+        3368
+      ]
+    },
+    {
+      "index": 28,
+      "name": "random_022",
+      "image_offset": 448,
+      "weight_offset": 252,
+      "expected_offset": 112,
+      "expected_outputs": [
+        839,
+        2386,
+        24045,
+        -1873
+      ]
+    },
+    {
+      "index": 29,
+      "name": "random_023",
+      "image_offset": 464,
+      "weight_offset": 261,
+      "expected_offset": 116,
+      "expected_outputs": [
+        -15993,
+        637,
+        -9613,
+        -7830
+      ]
+    },
+    {
+      "index": 30,
+      "name": "random_024",
+      "image_offset": 480,
+      "weight_offset": 270,
+      "expected_offset": 120,
+      "expected_outputs": [
+        -7332,
+        26220,
+        -10198,
+        2015
+      ]
+    },
+    {
+      "index": 31,
+      "name": "random_025",
+      "image_offset": 496,
+      "weight_offset": 279,
+      "expected_offset": 124,
+      "expected_outputs": [
+        -2763,
+        -20159,
+        6111,
+        -15171
+      ]
+    },
+    {
+      "index": 32,
+      "name": "random_026",
+      "image_offset": 512,
+      "weight_offset": 288,
+      "expected_offset": 128,
+      "expected_outputs": [
+        -8130,
+        6023,
+        -1075,
+        17285
+      ]
+    },
+    {
+      "index": 33,
+      "name": "random_027",
+      "image_offset": 528,
+      "weight_offset": 297,
+      "expected_offset": 132,
+      "expected_outputs": [
+        14376,
+        8972,
+        -12194,
+        -14698
+      ]
+    },
+    {
+      "index": 34,
+      "name": "random_028",
+      "image_offset": 544,
+      "weight_offset": 306,
+      "expected_offset": 136,
+      "expected_outputs": [
+        7234,
+        -7459,
+        -25717,
+        -26951
+      ]
+    },
+    {
+      "index": 35,
+      "name": "random_029",
+      "image_offset": 560,
+      "weight_offset": 315,
+      "expected_offset": 140,
+      "expected_outputs": [
+        -19202,
+        -9537,
+        -26720,
+        19891
+      ]
+    },
+    {
+      "index": 36,
+      "name": "random_030",
+      "image_offset": 576,
+      "weight_offset": 324,
+      "expected_offset": 144,
+      "expected_outputs": [
+        24238,
+        14505,
+        -5517,
+        -18422
+      ]
+    },
+    {
+      "index": 37,
+      "name": "random_031",
+      "image_offset": 592,
+      "weight_offset": 333,
+      "expected_offset": 148,
+      "expected_outputs": [
+        -13045,
+        6423,
+        16493,
+        5576
+      ]
+    },
+    {
+      "index": 38,
+      "name": "random_032",
+      "image_offset": 608,
+      "weight_offset": 342,
+      "expected_offset": 152,
+      "expected_outputs": [
+        17901,
+        -3192,
+        4254,
+        28638
+      ]
+    },
+    {
+      "index": 39,
+      "name": "random_033",
+      "image_offset": 624,
+      "weight_offset": 351,
+      "expected_offset": 156,
+      "expected_outputs": [
+        -1186,
+        828,
+        16382,
+        27934
+      ]
+    },
+    {
+      "index": 40,
+      "name": "random_034",
+      "image_offset": 640,
+      "weight_offset": 360,
+      "expected_offset": 160,
+      "expected_outputs": [
+        18365,
+        1184,
+        -17149,
+        963
+      ]
+    },
+    {
+      "index": 41,
+      "name": "random_035",
+      "image_offset": 656,
+      "weight_offset": 369,
+      "expected_offset": 164,
+      "expected_outputs": [
+        -2406,
+        -13357,
+        24950,
+        9037
+      ]
+    },
+    {
+      "index": 42,
+      "name": "random_036",
+      "image_offset": 672,
+      "weight_offset": 378,
+      "expected_offset": 168,
+      "expected_outputs": [
+        19739,
+        -22823,
+        15233,
+        13371
+      ]
+    },
+    {
+      "index": 43,
+      "name": "random_037",
+      "image_offset": 688,
+      "weight_offset": 387,
+      "expected_offset": 172,
+      "expected_outputs": [
+        18371,
+        15159,
+        10567,
+        32187
+      ]
+    },
+    {
+      "index": 44,
+      "name": "random_038",
+      "image_offset": 704,
+      "weight_offset": 396,
+      "expected_offset": 176,
+      "expected_outputs": [
+        669,
+        -507,
+        -13431,
+        -2217
+      ]
+    },
+    {
+      "index": 45,
+      "name": "random_039",
+      "image_offset": 720,
+      "weight_offset": 405,
+      "expected_offset": 180,
+      "expected_outputs": [
+        -583,
+        -18528,
+        19327,
+        -25200
+      ]
+    },
+    {
+      "index": 46,
+      "name": "random_040",
+      "image_offset": 736,
+      "weight_offset": 414,
+      "expected_offset": 184,
+      "expected_outputs": [
+        -610,
+        -17567,
+        30334,
+        -10620
+      ]
+    },
+    {
+      "index": 47,
+      "name": "random_041",
+      "image_offset": 752,
+      "weight_offset": 423,
+      "expected_offset": 188,
+      "expected_outputs": [
+        -1497,
+        -2206,
+        10151,
+        3327
+      ]
+    },
+    {
+      "index": 48,
+      "name": "random_042",
+      "image_offset": 768,
+      "weight_offset": 432,
+      "expected_offset": 192,
+      "expected_outputs": [
+        -18867,
+        3721,
+        -144,
+        -17200
+      ]
+    },
+    {
+      "index": 49,
+      "name": "random_043",
+      "image_offset": 784,
+      "weight_offset": 441,
+      "expected_offset": 196,
+      "expected_outputs": [
+        7014,
+        4785,
+        -3144,
+        -3606
+      ]
+    },
+    {
+      "index": 50,
+      "name": "random_044",
+      "image_offset": 800,
+      "weight_offset": 450,
+      "expected_offset": 200,
+      "expected_outputs": [
+        -16148,
+        20730,
+        -2457,
+        8933
+      ]
+    },
+    {
+      "index": 51,
+      "name": "random_045",
+      "image_offset": 816,
+      "weight_offset": 459,
+      "expected_offset": 204,
+      "expected_outputs": [
+        4508,
+        2443,
+        -446,
+        32167
+      ]
+    },
+    {
+      "index": 52,
+      "name": "random_046",
+      "image_offset": 832,
+      "weight_offset": 468,
+      "expected_offset": 208,
+      "expected_outputs": [
+        -7210,
+        10903,
+        12339,
+        -16722
+      ]
+    },
+    {
+      "index": 53,
+      "name": "random_047",
+      "image_offset": 848,
+      "weight_offset": 477,
+      "expected_offset": 212,
+      "expected_outputs": [
+        21843,
+        27521,
+        -26323,
+        -25878
+      ]
+    },
+    {
+      "index": 54,
+      "name": "random_048",
+      "image_offset": 864,
+      "weight_offset": 486,
+      "expected_offset": 216,
+      "expected_outputs": [
+        9792,
+        51636,
+        -24329,
+        2666
+      ]
+    },
+    {
+      "index": 55,
+      "name": "random_049",
+      "image_offset": 880,
+      "weight_offset": 495,
+      "expected_offset": 220,
+      "expected_outputs": [
+        17233,
+        2961,
+        23757,
+        -31039
+      ]
+    },
+    {
+      "index": 56,
+      "name": "random_050",
+      "image_offset": 896,
+      "weight_offset": 504,
+      "expected_offset": 224,
+      "expected_outputs": [
+        8512,
+        13969,
+        15356,
+        9556
+      ]
+    },
+    {
+      "index": 57,
+      "name": "random_051",
+      "image_offset": 912,
+      "weight_offset": 513,
+      "expected_offset": 228,
+      "expected_outputs": [
+        549,
+        -11010,
+        19340,
+        -25272
+      ]
+    },
+    {
+      "index": 58,
+      "name": "random_052",
+      "image_offset": 928,
+      "weight_offset": 522,
+      "expected_offset": 232,
+      "expected_outputs": [
+        22830,
+        -26086,
+        10956,
+        8756
+      ]
+    },
+    {
+      "index": 59,
+      "name": "random_053",
+      "image_offset": 944,
+      "weight_offset": 531,
+      "expected_offset": 236,
+      "expected_outputs": [
+        -12186,
+        5484,
+        -15623,
+        -18597
+      ]
+    },
+    {
+      "index": 60,
+      "name": "random_054",
+      "image_offset": 960,
+      "weight_offset": 540,
+      "expected_offset": 240,
+      "expected_outputs": [
+        33150,
+        7902,
+        27979,
+        -13289
+      ]
+    },
+    {
+      "index": 61,
+      "name": "random_055",
+      "image_offset": 976,
+      "weight_offset": 549,
+      "expected_offset": 244,
+      "expected_outputs": [
+        -5128,
+        14177,
+        -11241,
+        -6265
+      ]
+    },
+    {
+      "index": 62,
+      "name": "random_056",
+      "image_offset": 992,
+      "weight_offset": 558,
+      "expected_offset": 248,
+      "expected_outputs": [
+        -6194,
+        -28751,
+        -1334,
+        -29240
+      ]
+    },
+    {
+      "index": 63,
+      "name": "random_057",
+      "image_offset": 1008,
+      "weight_offset": 567,
+      "expected_offset": 252,
+      "expected_outputs": [
+        983,
+        -25397,
+        5970,
+        -2783
+      ]
+    },
+    {
+      "index": 64,
+      "name": "random_058",
+      "image_offset": 1024,
+      "weight_offset": 576,
+      "expected_offset": 256,
+      "expected_outputs": [
+        31106,
+        5583,
+        -19985,
+        16004
+      ]
+    },
+    {
+      "index": 65,
+      "name": "random_059",
+      "image_offset": 1040,
+      "weight_offset": 585,
+      "expected_offset": 260,
+      "expected_outputs": [
+        4357,
+        16391,
+        4913,
+        -11921
+      ]
+    },
+    {
+      "index": 66,
+      "name": "random_060",
+      "image_offset": 1056,
+      "weight_offset": 594,
+      "expected_offset": 264,
+      "expected_outputs": [
+        12237,
+        3695,
+        -20705,
+        -6214
+      ]
+    },
+    {
+      "index": 67,
+      "name": "random_061",
+      "image_offset": 1072,
+      "weight_offset": 603,
+      "expected_offset": 268,
+      "expected_outputs": [
+        18347,
+        -5675,
+        17310,
+        -15376
+      ]
+    },
+    {
+      "index": 68,
+      "name": "random_062",
+      "image_offset": 1088,
+      "weight_offset": 612,
+      "expected_offset": 272,
+      "expected_outputs": [
+        10390,
+        -8428,
+        24473,
+        -13184
+      ]
+    },
+    {
+      "index": 69,
+      "name": "random_063",
+      "image_offset": 1104,
+      "weight_offset": 621,
+      "expected_offset": 276,
+      "expected_outputs": [
+        -11456,
+        -13383,
+        -9285,
+        3773
+      ]
+    },
+    {
+      "index": 70,
+      "name": "random_064",
+      "image_offset": 1120,
+      "weight_offset": 630,
+      "expected_offset": 280,
+      "expected_outputs": [
+        10328,
+        931,
+        -4876,
+        5557
+      ]
+    },
+    {
+      "index": 71,
+      "name": "random_065",
+      "image_offset": 1136,
+      "weight_offset": 639,
+      "expected_offset": 284,
+      "expected_outputs": [
+        -11539,
+        8891,
+        -18335,
+        277
+      ]
+    },
+    {
+      "index": 72,
+      "name": "random_066",
+      "image_offset": 1152,
+      "weight_offset": 648,
+      "expected_offset": 288,
+      "expected_outputs": [
+        -4627,
+        5328,
+        3839,
+        -11732
+      ]
+    },
+    {
+      "index": 73,
+      "name": "random_067",
+      "image_offset": 1168,
+      "weight_offset": 657,
+      "expected_offset": 292,
+      "expected_outputs": [
+        6856,
+        5494,
+        -14567,
+        23901
+      ]
+    },
+    {
+      "index": 74,
+      "name": "random_068",
+      "image_offset": 1184,
+      "weight_offset": 666,
+      "expected_offset": 296,
+      "expected_outputs": [
+        5207,
+        6690,
+        -17366,
+        -9521
+      ]
+    },
+    {
+      "index": 75,
+      "name": "random_069",
+      "image_offset": 1200,
+      "weight_offset": 675,
+      "expected_offset": 300,
+      "expected_outputs": [
+        33512,
+        2655,
+        8942,
+        6419
+      ]
+    },
+    {
+      "index": 76,
+      "name": "random_070",
+      "image_offset": 1216,
+      "weight_offset": 684,
+      "expected_offset": 304,
+      "expected_outputs": [
+        17587,
+        -18824,
+        -6446,
+        3465
+      ]
+    },
+    {
+      "index": 77,
+      "name": "random_071",
+      "image_offset": 1232,
+      "weight_offset": 693,
+      "expected_offset": 308,
+      "expected_outputs": [
+        8902,
+        -16898,
+        12519,
+        -9326
+      ]
+    },
+    {
+      "index": 78,
+      "name": "random_072",
+      "image_offset": 1248,
+      "weight_offset": 702,
+      "expected_offset": 312,
+      "expected_outputs": [
+        -34261,
+        3998,
+        4961,
+        11389
+      ]
+    },
+    {
+      "index": 79,
+      "name": "random_073",
+      "image_offset": 1264,
+      "weight_offset": 711,
+      "expected_offset": 316,
+      "expected_outputs": [
+        -4308,
+        -6232,
+        951,
+        18860
+      ]
+    },
+    {
+      "index": 80,
+      "name": "random_074",
+      "image_offset": 1280,
+      "weight_offset": 720,
+      "expected_offset": 320,
+      "expected_outputs": [
+        -1827,
+        -9005,
+        -10842,
+        15616
+      ]
+    },
+    {
+      "index": 81,
+      "name": "random_075",
+      "image_offset": 1296,
+      "weight_offset": 729,
+      "expected_offset": 324,
+      "expected_outputs": [
+        -21753,
+        -1292,
+        4617,
+        -7728
+      ]
+    },
+    {
+      "index": 82,
+      "name": "random_076",
+      "image_offset": 1312,
+      "weight_offset": 738,
+      "expected_offset": 328,
+      "expected_outputs": [
+        -19261,
+        8599,
+        1230,
+        10604
+      ]
+    },
+    {
+      "index": 83,
+      "name": "random_077",
+      "image_offset": 1328,
+      "weight_offset": 747,
+      "expected_offset": 332,
+      "expected_outputs": [
+        -19189,
+        7827,
+        -14213,
+        11705
+      ]
+    },
+    {
+      "index": 84,
+      "name": "random_078",
+      "image_offset": 1344,
+      "weight_offset": 756,
+      "expected_offset": 336,
+      "expected_outputs": [
+        -13619,
+        4189,
+        -10612,
+        -11775
+      ]
+    },
+    {
+      "index": 85,
+      "name": "random_079",
+      "image_offset": 1360,
+      "weight_offset": 765,
+      "expected_offset": 340,
+      "expected_outputs": [
+        -14563,
+        2126,
+        6076,
+        -135
+      ]
+    },
+    {
+      "index": 86,
+      "name": "random_080",
+      "image_offset": 1376,
+      "weight_offset": 774,
+      "expected_offset": 344,
+      "expected_outputs": [
+        -3172,
+        -6561,
+        -13526,
+        -445
+      ]
+    },
+    {
+      "index": 87,
+      "name": "random_081",
+      "image_offset": 1392,
+      "weight_offset": 783,
+      "expected_offset": 348,
+      "expected_outputs": [
+        -7876,
+        -19483,
+        10761,
+        -19289
+      ]
+    },
+    {
+      "index": 88,
+      "name": "random_082",
+      "image_offset": 1408,
+      "weight_offset": 792,
+      "expected_offset": 352,
+      "expected_outputs": [
+        5394,
+        22333,
+        -9161,
+        30823
+      ]
+    },
+    {
+      "index": 89,
+      "name": "random_083",
+      "image_offset": 1424,
+      "weight_offset": 801,
+      "expected_offset": 356,
+      "expected_outputs": [
+        25969,
+        -8927,
+        19371,
+        8593
+      ]
+    },
+    {
+      "index": 90,
+      "name": "random_084",
+      "image_offset": 1440,
+      "weight_offset": 810,
+      "expected_offset": 360,
+      "expected_outputs": [
+        30901,
+        -18798,
+        21886,
+        8226
+      ]
+    },
+    {
+      "index": 91,
+      "name": "random_085",
+      "image_offset": 1456,
+      "weight_offset": 819,
+      "expected_offset": 364,
+      "expected_outputs": [
+        -3112,
+        -1782,
+        15466,
+        -342
+      ]
+    },
+    {
+      "index": 92,
+      "name": "random_086",
+      "image_offset": 1472,
+      "weight_offset": 828,
+      "expected_offset": 368,
+      "expected_outputs": [
+        -8372,
+        -6647,
+        9153,
+        -8250
+      ]
+    },
+    {
+      "index": 93,
+      "name": "random_087",
+      "image_offset": 1488,
+      "weight_offset": 837,
+      "expected_offset": 372,
+      "expected_outputs": [
+        -851,
+        -18469,
+        -2288,
+        4025
+      ]
+    },
+    {
+      "index": 94,
+      "name": "random_088",
+      "image_offset": 1504,
+      "weight_offset": 846,
+      "expected_offset": 376,
+      "expected_outputs": [
+        -86,
+        -1035,
+        -9349,
+        14705
+      ]
+    },
+    {
+      "index": 95,
+      "name": "random_089",
+      "image_offset": 1520,
+      "weight_offset": 855,
+      "expected_offset": 380,
+      "expected_outputs": [
+        -11803,
+        -30212,
+        3978,
+        13274
+      ]
+    },
+    {
+      "index": 96,
+      "name": "random_090",
+      "image_offset": 1536,
+      "weight_offset": 864,
+      "expected_offset": 384,
+      "expected_outputs": [
+        13006,
+        -2235,
+        13753,
+        -19977
+      ]
+    },
+    {
+      "index": 97,
+      "name": "random_091",
+      "image_offset": 1552,
+      "weight_offset": 873,
+      "expected_offset": 388,
+      "expected_outputs": [
+        9512,
+        20937,
+        335,
+        4340
+      ]
+    },
+    {
+      "index": 98,
+      "name": "random_092",
+      "image_offset": 1568,
+      "weight_offset": 882,
+      "expected_offset": 392,
+      "expected_outputs": [
+        -6537,
+        16975,
+        6844,
+        17780
+      ]
+    },
+    {
+      "index": 99,
+      "name": "random_093",
+      "image_offset": 1584,
+      "weight_offset": 891,
+      "expected_offset": 396,
+      "expected_outputs": [
+        33989,
+        29763,
+        11681,
+        1448
+      ]
+    },
+    {
+      "index": 100,
+      "name": "random_094",
+      "image_offset": 1600,
+      "weight_offset": 900,
+      "expected_offset": 400,
+      "expected_outputs": [
+        1403,
+        6045,
+        2497,
+        -41812
+      ]
+    },
+    {
+      "index": 101,
+      "name": "random_095",
+      "image_offset": 1616,
+      "weight_offset": 909,
+      "expected_offset": 404,
+      "expected_outputs": [
+        46927,
+        -24399,
+        -213,
+        -3925
+      ]
+    },
+    {
+      "index": 102,
+      "name": "random_096",
+      "image_offset": 1632,
+      "weight_offset": 918,
+      "expected_offset": 408,
+      "expected_outputs": [
+        -5389,
+        17862,
+        26050,
+        -1690
+      ]
+    },
+    {
+      "index": 103,
+      "name": "random_097",
+      "image_offset": 1648,
+      "weight_offset": 927,
+      "expected_offset": 412,
+      "expected_outputs": [
+        -40007,
+        40913,
+        31641,
+        -37785
+      ]
+    },
+    {
+      "index": 104,
+      "name": "random_098",
+      "image_offset": 1664,
+      "weight_offset": 936,
+      "expected_offset": 416,
+      "expected_outputs": [
+        1920,
+        21285,
+        1422,
+        10626
+      ]
+    },
+    {
+      "index": 105,
+      "name": "random_099",
+      "image_offset": 1680,
+      "weight_offset": 945,
+      "expected_offset": 420,
+      "expected_outputs": [
+        19225,
+        -11871,
+        -39731,
+        16730
+      ]
+    }
+  ]
+}

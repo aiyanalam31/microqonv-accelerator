@@ -222,7 +222,7 @@ module tb_image_conv_vectors;
     endtask
 
     initial begin
-        n_rst          = 1'b1;
+        n_rst          = 1'b0;
         start          = 1'b0;
         data_valid     = 1'b0;
         current_case   = 0;

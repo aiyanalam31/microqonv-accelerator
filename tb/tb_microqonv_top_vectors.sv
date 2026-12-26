@@ -26,6 +26,10 @@ module tb_microqonv_top_vectors;
 
     int case_count;
     int matched_outputs;
+    int total_compute_cycles;
+    int min_compute_cycles;
+    int max_compute_cycles;
+    int total_operand_writes;
 
     microqonv_top DUT (.clk(clk), .n_rst(n_rst), .start(start), .load_valid(load_valid), .load_weight(load_weight), .load_addr(load_addr), .load_data(load_data), .busy(busy), .done(done), .output_valid(output_valid), .window_index(window_index), .output_data (output_data));
 
@@ -65,6 +69,7 @@ module tb_microqonv_top_vectors;
         #10;
 
         check((busy === 1'b0) && (done === 1'b0) && (output_valid === 1'b0), "Unexpected computation during operand loading");
+        total_operand_writes++;
 
         @(negedge clk);
         load_valid = 1'b0;
@@ -145,6 +150,16 @@ module tb_microqonv_top_vectors;
             $sformatf("Case %0d: computation timed out", case_index)
         );
 
+        total_compute_cycles += cycles;
+
+        if (cycles < min_compute_cycles)
+            min_compute_cycles = cycles;
+
+        if (cycles > max_compute_cycles)
+            max_compute_cycles = cycles;
+
+        $display("METRICS: case=%0d compute_cycles=%0d outputs=%0d MAC_operations=36 MAC_utilization=%0.2f%%", case_index, cycles, output_count, 100.0 * 36.0 / cycles);
+
         @(posedge clk);
         #10;
 
@@ -161,6 +176,10 @@ module tb_microqonv_top_vectors;
         load_addr = '0;
         load_data = '0;
         matched_outputs = 0;
+        total_compute_cycles = 0;
+        min_compute_cycles = 32'h7fffffff;
+        max_compute_cycles = 0;
+        total_operand_writes = 0;
 
         $readmemh("vectors/case_count.hex", case_count_mem);
 
@@ -197,6 +216,29 @@ module tb_microqonv_top_vectors;
 
         $display("All %0d cases passed; %0d buffered outputs matched Python.", case_count, matched_outputs);
 
+        check(
+            total_operand_writes == case_count * 25,
+            "Unexpected operand-loading write count"
+        );
+
+        $display("----- Buffered accelerator metrics -----");
+
+        $display(
+            "Cases=%0d outputs=%0d operand_writes=%0d",
+            case_count, matched_outputs, total_operand_writes
+        );
+
+        $display(
+            "Compute cycles: min=%0d max=%0d average=%0.2f",
+            min_compute_cycles,
+            max_compute_cycles,
+            real'(total_compute_cycles) / case_count
+        );
+
+        $display(
+            "Overall compute MAC utilization=%0.2f%%",
+            100.0 * (case_count * 36.0) / total_compute_cycles
+);
         $finish;
     end
 

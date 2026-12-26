@@ -2,7 +2,7 @@
 
 A SystemVerilog project exploring signed INT8 convolution, on-demand window addressing, and memory-efficient activation layouts inspired by MicroQonv.
 
-The current hardware computes all four outputs of a fixed 4 × 4 image using a serial 3 × 3 convolution datapath. A separately verified register buffer stores the 16 activations and nine weights. Integrating that buffer with the image controller is the next milestone; layout-aware buffering and quantitative memory-efficiency comparisons remain future work.
+The current hardware loads a fixed 4 × 4 image and 3 × 3 kernel into register storage, then computes all four signed INT32 convolution outputs using a serial INT8 MAC datapath. The integrated buffered accelerator passes directed and Python-reference tests in both RTL and synthesized-netlist simulation. Layout-aware buffering and comparative memory-efficiency studies remain future work.
 
 ## Research inspiration
 
@@ -21,6 +21,8 @@ The paper explores tensor organization and microscaling for convolution. This re
 | [image_conv](rtl/image_conv.sv) | Traverses four windows of a fixed 4 × 4 image and emits indexed signed INT32 results using an IDLE/LAUNCH/WAIT_RESULT/EMIT/FINISH FSM. |
 | [microqonv_buffer](rtl/microqonv_buffer.sv) | Stores 16 signed INT8 activations and nine signed INT8 weights, with individually enabled synchronous writes, combinational reads, and asynchronous active-low reset. |
 
+| [microqonv_top](rtl/microqonv_top.sv) | Integrates the operand buffer and image controller, blocks loading writes while busy, and exposes indexed results and completion. |
+
 The RTL separates combinational next-value logic from register updates. The address generator uses five registers: row base, kernel column, weight address, valid, and done.
 
 ### Supported hardware scope
@@ -29,8 +31,8 @@ The RTL separates combinational next-value logic from register updates. The addr
 - One input channel and one filter per window operation.
 - Fixed 3 × 3 kernel, stride 1, no padding or bias.
 - Row-major activation storage.
-- Parameterized image row width and address width; `ADDR_WIDTH >= 2`.
-- Externally selected window base address; the caller must ensure the window fits and addresses do not overflow.
+- The standalone window modules parameterize image row width and address width; `ADDR_WIDTH >= 2`.
+- The standalone `window_conv` accepts an externally selected base address; its caller must ensure the window fits and addresses do not overflow.
 - `window_conv` and `image_conv` use combinational external operand reads, with `data_valid` indicating that both operands correspond to the current addresses.
 - `image_conv` has a fixed 4 × 4 input and 2 × 2 output; its window bases are 0, 1, 4, and 5.
 - No saturation or requantization stage.
@@ -58,7 +60,7 @@ A synchronous RAM interface will require explicit handling of response latency.
 
 ## Operand buffer
 
-`microqonv_buffer` is currently verified separately from `image_conv`:
+`microqonv_buffer` is verified both independently and as part of `microqonv_top`:
 
 - At a rising clock edge, `load_valid` enables a write of signed `load_data[7:0]` to `load_addr[3:0]`.
 - `load_weight = 0` selects the 16-entry activation bank; `load_weight = 1` selects the nine-entry weight bank. Weight writes to addresses 9–15 are ignored.
@@ -66,7 +68,17 @@ A synchronous RAM interface will require explicit handling of response latency.
 - Asserting `n_rst = 0` asynchronously clears every storage register. Unselected registers hold their contents.
 - Load all operands before computation and do not write during computation. The standalone buffer has no busy input and does not enforce this operating restriction.
 
-The banks contain 200 data bits in total. This is register storage, not an SRAM macro. End-to-end operation from loaded storage remains to be verified after top-level integration.
+The banks contain 200 data bits in total. This is register storage, not an SRAM macro.
+
+### Integrated top-level interface
+
+1. Assert active-low `n_rst` to reset the controller and operand banks.
+2. Load all 16 activations and nine weights through the loading interface while idle.
+3. Deassert `load_valid`, then pulse `start` for one clock cycle.
+4. Capture signed `output_data[31:0]` and `window_index[1:0]` whenever `output_valid` is high. Indices 0–3 identify the row-major 2 × 2 result.
+5. Observe the one-cycle `done` pulse after the fourth output. Wait until the controller returns to IDLE before starting another image.
+
+The wrapper uses `buffer_load_valid = load_valid && !busy`, so writes while busy are ignored. Its internal `read_valid` drives `data_valid` because the buffer provides combinational reads. No operand-completeness tracking or output backpressure is implemented; the caller must load all operands and capture each valid output. Stored operands can be reused for another run without reloading until reset or overwritten.
 
 ## Verification status
 
@@ -81,12 +93,62 @@ The development environment has reported passing RTL and synthesized-netlist sim
 | `tb_image_conv` | Passing directed tests | Automatic four-window traversal, output sequencing, stalls, and reset/restart |
 | `tb_image_conv_vectors` | 106 cases / 424 outputs | Six directed and 100 seeded random INT8 cases compared against the Python integer reference |
 | `tb_microqonv_buffer` | 797 | Both banks, signed values, write decoding, disabled and invalid writes, synchronous-write behavior, simultaneous reads, invalid reads, and idle retention |
+| `tb_microqonv_top` | 1,568 | Complete loading-to-result flow, signed and boundary operands, restart without reloading, blocked writes while busy, and reset recovery |
+| `tb_microqonv_top_vectors` | 106 cases / 424 outputs | Integrated buffered accelerator compared with Python, including loading and computation latency measurements |
 
-These are directed checks, not exhaustive verification or a coverage percentage. Netlist tests used a temporary **40 ns clock period**. A passing test period is not a measured maximum operating frequency or physical timing signoff.
+The top-level vector suite contains six directed cases and 100 seeded random cases. All 106 cases and 424 outputs pass in both RTL and synthesized-netlist simulation. The constrained netlist also passes all 1,568 directed top-level checks. Check counts are not a coverage percentage or exhaustive verification.
+
+Top-level tests use a **40 ns clock period (25 MHz)**, matching the current synthesis clock constraint. This is a verified simulation operating point, not a measured maximum operating frequency or physical timing signoff.
 
 These results were reported from the development environment; this README update does not constitute a new simulation run or formal equivalence check of the GitHub snapshot.
 
 Course-specific FuseSoC core files, synthesis scripts, technology libraries, netlists, and waveform layouts are maintained separately and are not distributed in this repository. Gate-level tests require that external setup.
+
+## Measured performance
+
+RTL and synthesized-netlist vector simulations report identical metrics across all 106 cases:
+
+| Measurement | Per image | At 25 MHz |
+| --- | ---: | ---: |
+| Output values | 4 | — |
+| Useful MAC operations | 36 | — |
+| Operand-loading writes | 25 (16 activations + 9 weights) | — |
+| Compute latency: accepted start → completion | 48 cycles | 1.92 µs |
+| Compute control overhead | 12 cycles | 0.48 µs |
+| Compute MAC utilization | 75.00% (36 / 48) | — |
+| Loading span: first accepted write → last accepted write | 48 cycles | 1.92 µs |
+| Handoff: last accepted write → accepted start | 2 cycles | 0.08 µs |
+| First accepted write → completion | 98 cycles | 3.92 µs |
+
+Compute latency is constant: minimum, maximum, and average are all 48 cycles. Across the suite, 2,650 operand writes produce 424 matching outputs.
+
+Intervals are measured between rising-edge timestamps, excluding the testbench’s post-edge checking delays. The loading span includes deliberate gaps in the current write task: it is not a maximum loading-rate result. For reference, 25 consecutive accepted writes span 24 clock periods from the first acceptance edge to the last. The 98-cycle measurement excludes reset, preparation before the first accepted write, and inter-case checking, so it is not a sustained image initiation interval.
+
+These measurements do not establish a memory-traffic reduction against a matched baseline or an energy-efficiency improvement.
+
+## Constrained synthesis results
+
+The integrated `microqonv_top` was synthesized with Design Compiler using the AMI 0.5 µm / `osu05_stdcells` library and the following provisional interface assumptions:
+
+- Clock period: 40 ns (25 MHz).
+- Input delay: 5 ns for start and operand-loading inputs.
+- Output delay: 5 ns for result and status outputs.
+- Asynchronous reset excluded from the input-delay assignment.
+
+| Reported result | Value |
+| --- | ---: |
+| Worst reported setup-path arrival time | 20.72 ns |
+| Required arrival time | 39.78 ns |
+| Worst reported setup slack | **+19.07 ns — MET** |
+| Synthesized cell area | **819,675 µm² (0.820 mm²)** |
+| Estimated dynamic power | 17.4128 mW |
+| Estimated static power | 259.0566 nW |
+
+The timing report uses typical library conditions and an ideal clock. The worst reported path runs from the address generator’s row-base register, through buffer read selection, multiplication, and the accumulator adder, into the MAC result register. Small arithmetic differences in printed timing values are due to report rounding.
+
+These are synthesis estimates, not post-layout timing signoff or total chip area. Interface delays are assumed budgets; output loading and a physical clock tree are not fully characterized. Maximum frequency has not been established. The power report warns of unannotated primary inputs and sequential outputs: no workload-derived switching activity was supplied, so the power values are not measured hardware power or a validated energy-per-image result.
+
+The regenerated constrained netlist passed the directed and Python-vector regressions with the same 48-cycle computation latency and 98-cycle testbench first-write-to-completion interval.
 
 ## Software models
 
@@ -140,15 +202,17 @@ The diagrams document the datapath and control structure.
 
 ![Operand buffer RTL diagram](rtl/diagram/microqonv-accelerator-microqonv_buffer.drawio.png)
 
+### Integrated accelerator
+
+![Integrated accelerator RTL diagram](rtl/diagram/microqonv-accelerator-microqonv_top.drawio.png)
+
 ## Next milestones
 
-- Draw and implement the top-level connection between `microqonv_buffer` and `image_conv`.
-- Verify loading operands, starting computation, collecting four outputs, restart, reset, and the policy for writes during computation.
-- Run Python-vector comparisons through the integrated buffered accelerator in RTL and netlist simulation.
-- Record updated synthesis results for the resettable buffer and integrated design under explicit timing constraints.
+- Test consecutive-cycle loading and measure sustained image initiation interval separately from single-image latency.
+- Compare external operand traffic and temporary storage against a clearly defined im2col baseline on matched workloads.
+- Annotate representative switching activity before drawing power or energy comparisons.
+- Extend addressing and buffering to the chosen channel/batch layout and, later, the paper’s microscaling approach.
 - Add explicit memory response timing when introducing synchronous memory.
-- Extend addressing and buffering to the chosen channel/batch layout.
-- Measure cycles, utilization, memory reads/writes, and temporary storage on matched workloads.
-- Reconcile synthesis timing constraints with simulation delays before claiming an operating frequency.
+- Refine interface constraints and perform further timing analysis before claiming maximum frequency.
 
 This is a MicroQonv-inspired project, not a complete reproduction of its numerical formats, training support, or reported performance results.

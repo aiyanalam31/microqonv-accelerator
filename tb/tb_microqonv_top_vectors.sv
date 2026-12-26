@@ -30,6 +30,13 @@ module tb_microqonv_top_vectors;
     int min_compute_cycles;
     int max_compute_cycles;
     int total_operand_writes;
+    
+    time first_write_time;
+    time last_write_time;
+    int case_operand_writes;
+    int total_loading_span_cycles;
+    int total_handoff_cycles;
+    int total_end_to_end_cycles;
 
     microqonv_top DUT (.clk(clk), .n_rst(n_rst), .start(start), .load_valid(load_valid), .load_weight(load_weight), .load_addr(load_addr), .load_data(load_data), .busy(busy), .done(done), .output_valid(output_valid), .window_index(window_index), .output_data (output_data));
 
@@ -66,6 +73,14 @@ module tb_microqonv_top_vectors;
         load_data = value;
 
         @(posedge clk);
+
+        // Record clock-edge times, excluding the checking delay.
+        if (case_operand_writes == 0)
+            first_write_time = $time;
+
+        last_write_time = $time;
+        case_operand_writes++;
+
         #10;
 
         check((busy === 1'b0) && (done === 1'b0) && (output_valid === 1'b0), "Unexpected computation during operand loading");
@@ -80,11 +95,20 @@ module tb_microqonv_top_vectors;
         int cycles;
         logic completed;
         logic previous_output_valid;
+        time start_time;
+        time completion_time;
+        time sample_edge_time;
+        int loading_span_cycles;
+        int handoff_cycles;
+        int end_to_end_cycles;
 
         output_count = 0;
         cycles = 0;
         completed = 1'b0;
         previous_output_valid = 1'b0;
+        case_operand_writes = 0;
+        first_write_time = 0;
+        last_write_time = 0;
 
         // Load this case entirely through the public interface.
         for (int i = 0; i < 16; i++)
@@ -96,17 +120,24 @@ module tb_microqonv_top_vectors;
         @(negedge clk);
         load_valid = 1'b0;
         start = 1'b1;
-
         @(posedge clk);
+        start_time = $time;
         #10;
 
-        check((busy === 1'b1) && (done === 1'b0) && (output_valid === 1'b0), $sformatf("Case %0d: start not accepted", case_index));
+        check(
+            (busy === 1'b1) &&
+            (done === 1'b0) &&
+            (output_valid === 1'b0),
+            $sformatf("Case %0d: start not accepted", case_index)
+        );
+
 
         @(negedge clk);
         start = 1'b0;
 
         while (!completed && (cycles < 200)) begin
             @(posedge clk);
+            sample_edge_time = $time;
             #10;
             cycles++;
 
@@ -135,7 +166,7 @@ module tb_microqonv_top_vectors;
 
             if (done === 1'b1) begin
                 check((output_count == 4) && (busy === 1'b0) && (output_valid === 1'b0), $sformatf("Case %0d: invalid completion", case_index));
-
+                completion_time = sample_edge_time;
                 completed = 1'b1;
             end
             else begin
@@ -150,6 +181,14 @@ module tb_microqonv_top_vectors;
             $sformatf("Case %0d: computation timed out", case_index)
         );
 
+        check(
+            completion_time > start_time,
+            "Invalid computation timestamps"
+        );
+
+        // Derive elapsed cycles directly from clock-edge timestamps.
+        cycles = int'((completion_time - start_time) / CLK_PERIOD);
+
         total_compute_cycles += cycles;
 
         if (cycles < min_compute_cycles)
@@ -160,6 +199,40 @@ module tb_microqonv_top_vectors;
 
         $display("METRICS: case=%0d compute_cycles=%0d outputs=%0d MAC_operations=36 MAC_utilization=%0.2f%%", case_index, cycles, output_count, 100.0 * 36.0 / cycles);
 
+        check(
+            case_operand_writes == 25,
+            $sformatf("Case %0d: expected 25 operand writes", case_index)
+        );
+
+        loading_span_cycles =
+            int'((last_write_time - first_write_time) / CLK_PERIOD);
+
+        handoff_cycles =
+            int'((start_time - last_write_time) / CLK_PERIOD);
+
+        end_to_end_cycles =
+            int'((completion_time - first_write_time) / CLK_PERIOD);
+
+        check(
+            end_to_end_cycles ==
+                loading_span_cycles + handoff_cycles + cycles,
+            "Timing intervals do not add up"
+        );
+
+        total_loading_span_cycles += loading_span_cycles;
+        total_handoff_cycles += handoff_cycles;
+        total_end_to_end_cycles += end_to_end_cycles;
+
+        $display(
+            "TIMING: case=%0d writes=%0d loading_span_cycles=%0d handoff_cycles=%0d compute_cycles=%0d end_to_end_cycles=%0d elapsed_ns=%0.2f",
+            case_index,
+            case_operand_writes,
+            loading_span_cycles,
+            handoff_cycles,
+            cycles,
+            end_to_end_cycles,
+            real'(completion_time - first_write_time)
+        );
         @(posedge clk);
         #10;
 
@@ -180,6 +253,12 @@ module tb_microqonv_top_vectors;
         min_compute_cycles = 32'h7fffffff;
         max_compute_cycles = 0;
         total_operand_writes = 0;
+        case_operand_writes = 0;
+        first_write_time = 0;
+        last_write_time = 0;
+        total_loading_span_cycles = 0;
+        total_handoff_cycles = 0;
+        total_end_to_end_cycles = 0;
 
         $readmemh("vectors/case_count.hex", case_count_mem);
 
@@ -237,8 +316,23 @@ module tb_microqonv_top_vectors;
 
         $display(
             "Overall compute MAC utilization=%0.2f%%",
-            100.0 * (case_count * 36.0) / total_compute_cycles
-);
+            100.0 * (case_count * 36.0) / total_compute_cycles);
+        
+        $display(
+            "Average loading span=%0.2f cycles",
+            real'(total_loading_span_cycles) / case_count
+        );
+
+        $display(
+            "Average last-write-to-start interval=%0.2f cycles",
+            real'(total_handoff_cycles) / case_count
+        );
+
+        $display(
+            "Average first-write-to-completion=%0.2f cycles",
+            real'(total_end_to_end_cycles) / case_count
+        );
+        
         $finish;
     end
 
